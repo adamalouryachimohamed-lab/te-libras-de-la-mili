@@ -31,7 +31,7 @@ label{font:600 15px system-ui;display:flex;gap:9px;align-items:center}#aviso{col
 .solo #panel{display:none}
 .movil{align-items:center;background:linear-gradient(#12a5f4 50%,#ffb21e 50%)!important;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 #sigue{position:fixed;inset:0;display:grid;place-items:center;background:#14161ccc;z-index:8;font-size:28px}#sigue[hidden],#movcaja[hidden]{display:none}
-.movil #marco,.movil #stage,.movil #scene{overflow:visible}
+.movil #marco,.movil #stage,.movil #scene,.movil .f{overflow:visible}.ancho #scene>rect{display:none}#web [hidden]{display:none}.ancho{background:linear-gradient(#12a5f4 56.8%,#ffb21e 56.8%)!important}
 #seg{position:fixed;visibility:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 #web{position:fixed;inset:0;z-index:10;background:#14161c;padding:max(20px,env(safe-area-inset-top)) 22px 24px;display:flex;flex-direction:column;gap:12px;overflow:auto;-webkit-user-select:text;user-select:text}#web[hidden]{display:none}#web h1{font-size:27px;margin:8px 0}#web p{margin:0;font:500 15px/1.45 system-ui;color:#c9cfda}#web>*{flex:none}#web input{font:600 17px system-ui;padding:13px 14px;border-radius:12px;border:2px solid #3a4050;background:#1f232d;color:#fff}#web select{font-size:16px;padding:13px}#web button{padding:16px}#wdir{background:#e0267a!important;color:#fff!important}
 #movcaja{display:flex;flex-direction:column;gap:9px}#qr svg{background:#fff;border-radius:12px;width:220px;height:220px}#movdir{overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
@@ -46,11 +46,12 @@ label{font:600 15px system-ui;display:flex;gap:9px;align-items:center}#aviso{col
 <h2>Probar sin directo</h2>
 <label for="us">Nombre</label><input type="text" id="us" value="adam" maxlength="18"><label for="ex">Excusa</label><input type="text" id="ex" maxlength="70" placeholder="Mi madre no me deja…" autocomplete="off">
 <div class="dos"><button id="env" style="flex:1">Enviar</button><button id="otro">Dame un ejemplo</button></div><p id="aviso" role="status"></p><div class="g"><button data-r="cola">Rosa: se cuela</button><button data-r="castigo">Corazón: castigo</button><button data-r="chaki">Guantes: chaki</button><button data-r="calamar">Perfume: calamar</button><button data-r="coronel">Rosquilla: coronel</button><button data-r="dino">Gorra: cabo dino</button><button data-r="chusquero">Bigote: se libra</button><button data-r="fiesta">Pistola: fiesta</button></div>
-<label for="leer">Mensajes que se leen en voz alta</label><select id="leer" style="flex:none"><option value="todos">Los de todos</option><option value="regalos">Solo los de quien manda regalo</option><option value="nadie">Ninguno</option></select><div class="dos"><select id="voz" aria-label="Voz que lee los mensajes"></select><button id="pvoz">Probar voz</button></div><p id="vozestado" role="status"></p><label><input type="checkbox" id="auto"> Que juegue gente inventada</label><label><input type="checkbox" id="mus" checked> Tambor de fondo</label><label><input type="checkbox" id="lig"> Modo ligero, si va a tirones</label>
+<label for="leer">Mensajes que se leen en voz alta</label><select id="leer" style="flex:none"><option value="todos">Los de todos</option><option value="regalos">Solo los de quien manda regalo</option><option value="nadie">Ninguno</option></select><div class="dos"><select id="voz" aria-label="Voz que lee los mensajes"></select><button id="pvoz">Probar voz</button></div><p id="vozestado" role="status"></p><label><input type="checkbox" id="auto"> Que juegue gente inventada</label><label><input type="checkbox" id="mus" checked> Tambor de fondo</label><label for="lig">Si va a tirones</label><select id="lig" style="flex:none"><option value="0">Normal</option><option value="1">Ligero</option><option value="2">Mínimo (para usarlo con LIVE Studio)</option></select>
 <p id="fps"></p><p>F2 esconde y enseña este panel. F11 pone el juego a pantalla completa.</p></div>
 <div id="seg"></div><div id="web" hidden><h1>¿Te libras de la mili?</h1><label for="wu">Tu usuario de TikTok</label><input type="text" id="wu" autocapitalize="off" autocorrect="off" spellcheck="false">
 <label for="wk">Clave de Euler Stream</label><input type="password" id="wk" autocomplete="off"><p>Se guarda solo en este móvil.</p>
 <label for="wl">Mensajes que se leen en voz alta</label><select id="wl"><option value="todos">Los de todos</option><option value="regalos">Solo los de quien manda regalo</option><option value="nadie">Ninguno</option></select>
+<label for="wf" id="wfl" hidden>Tamaño en el iPad</label><select id="wf" hidden><option value="movil">Formato móvil (quien lo ve en el móvil lo ve entero)</option><option value="grande">Grande (llena el iPad)</option></select>
 <button id="wpru">Probar sin directo</button><button id="wdir">Conectar con mi directo</button><p id="westado" role="status"></p><p>Tres toques seguidos en el juego vuelven a este menú.</p></div>
 <div id="sigue" hidden>Toca para seguir</div><div id="tapa"><button id="ir">Empezar</button></div>
 <script>/* ===== core helpers + characters (flat 2D military cartoon) ===== */
@@ -1192,10 +1193,10 @@ const flor=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M0
 const sello=(x,y,r,T)=>{const q=T-r.sello;if(q<0)return '';const k=1+1.4*(1-eo(clamp(q/.14))),no=!r.libre,c=no?'#e0122a':'#0c9a3e',w=no?770:800;
   return `<g transform="translate(${x} ${y}) rotate(-11) scale(${k})" opacity="${clamp(q/.06)}"><rect x="${-w/2}" y="-92" width="${w}" height="184" rx="22" fill="#fff" fill-opacity=".94" stroke="${c}" stroke-width="16"/><rect x="${-w/2+20}" y="-72" width="${w-40}" height="144" rx="12" fill="none" stroke="${c}" stroke-width="5"/>${TX(0,40,112,no?'¡A LA MILI!':'¡TE LIBRAS!',{fill:c})}</g>`};
 const plato=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="50" ry="13" fill="#fff" ${LN}/>`;
-const PLATO=(T)=>{let s=`<rect width="1500" height="2300" x="-200" y="-200" fill="#12a5f4"/>`; // plató de concurso: rayos, focos y suelo a cuadros
+const PLATO=(T,ancho)=>{const X=ancho?-1300:-200,W=ancho?3680:1500,A=ancho?1700:1000,N=ancho?26:8,F=ancho?9:6;let s=`<rect width="1500" height="2300" x="-200" y="-200" fill="#12a5f4"/>`; // plató de concurso: rayos, focos y suelo a cuadros
   for(let i=0;i<14;i++){const a=(i/14)*Math.PI*2+T*.06,b=a+Math.PI/14;s+=`<path d="M540 900 L${540+Math.cos(a)*1700} ${900+Math.sin(a)*1700} L${540+Math.cos(b)*1700} ${900+Math.sin(b)*1700}z" fill="#49c4ff"/>`}
-  s+=`<rect x="-200" y="1130" width="1500" height="1000" fill="#ffc629"/>`;for(let j=0;j<6;j++)for(let i=-8;i<8;i++)if((i+j)%2===0){const y0=1130+j*j*26+j*40,y1=1130+(j+1)*(j+1)*26+(j+1)*40,f=y=>(y-700)/430,x=(k,y)=>540+k*150*f(y);s+=`<path d="M${x(i,y0)} ${y0} L${x(i+1,y0)} ${y0} L${x(i+1,y1)} ${y1} L${x(i,y1)} ${y1}z" fill="#ff9d1c"/>`}
-  s+=`<rect x="-200" y="1112" width="1500" height="26" fill="#fff" ${LN}/>`;
+  s+=`<rect x="${X}" y="1130" width="${W}" height="${A}" fill="#ffc629"/>`;for(let j=0;j<F;j++)for(let i=-N;i<N;i++)if((i+j)%2===0){const y0=1130+j*j*26+j*40,y1=1130+(j+1)*(j+1)*26+(j+1)*40,f=y=>(y-700)/430,x=(k,y)=>540+k*150*f(y);s+=`<path d="M${x(i,y0)} ${y0} L${x(i+1,y0)} ${y0} L${x(i+1,y1)} ${y1} L${x(i,y1)} ${y1}z" fill="#ff9d1c"/>`}
+  s+=`<rect x="${X}" y="1112" width="${W}" height="26" fill="#fff" ${LN}/>`;
   for(let i=0;i<9;i++)s+=`<circle cx="${20+i*130}" cy="1125" r="9" fill="${(Math.floor(T*4)+i)%2?'#ffd400':'#ff2b5e'}"/>`;
   return s+`<ellipse cx="790" cy="1470" rx="230" ry="50" fill="#fff" opacity=".9"/><ellipse cx="790" cy="1470" rx="200" ry="40" fill="#ff2b5e"/>`};
 const confeti=(q)=>q<0?'':[...Array(60)].map((_,i)=>{const a=i*2.4,v=300+i*37%500,x=790+Math.cos(a)*v*q,y=1000-Math.abs(Math.sin(a))*v*1.6*q+900*q*q;return `<rect x="${x}" y="${y}" width="22" height="30" fill="${['#ff2b5e','#ffd400','#1ed760','#8a4dff','#fff'][i%5]}" stroke="#1e1c18" stroke-width="3" transform="rotate(${q*400+i*50} ${x} ${y})"/>`}).join('');
@@ -1280,7 +1281,7 @@ window.S_LIVE=[{k:'a',nozoom:true,f:escena}];
 window.arranca=d=>{D=d;L=d.rondas.map((r,n)=>({...r,n}));setData({key:'live',dyn:true,total:d.total,env:d.env,words:[],anchors:{a:0},cuts:[0]});
   const h=document.createElementNS('http://www.w3.org/2000/svg','svg');h.setAttribute('viewBox','0 0 1080 1920');h.style.cssText='position:absolute;inset:0';document.getElementById('stage').appendChild(h);
   document.getElementById('cta').style.display='none';document.getElementById('prog').style.display='none';
-  const _r=window.render;window.render=T=>{_r(T);h.innerHTML=hud(T)}};
+  const _r=window.render;let u=-9;window.render=T=>{_r(T);if(T>=u&&T-u<(window.HUD_CADA||0))return;u=T;h.innerHTML=hud(T)}};
 })();
 </script>
 <script>/* Motor del concurso en vivo. El reloj es el del audio, así voz, sellos y golpes van siempre a la vez.
@@ -1411,8 +1412,8 @@ function paso(){const t=T(),r=rondas[rondas.length-1];
   if(!r||t>=r.t1)meter(t);
   an.getByteTimeDomainData(datos);let e=0;for(const v of datos)e+=(v-128)*(v-128);e=Math.min(1,Math.sqrt(e/datos.length)/26);nivel=nivel*.45+e*.55;
   render(t)}
-let lento=0,prox=0,cuenta=0,ref=0;J.fps=0;
-function bucle(ms){requestAnimationFrame(bucle);if(J.fuera)return;const f=1000/(J.maxFps||30);if(ms<prox-2)return;prox=Math.max(prox+f,ms-f);paso();cuenta++;if(ms-ref>1000){J.fps=Math.round(cuenta*1000/(ms-ref));cuenta=0;ref=ms;lento=J.fps<21&&J.maxFps!==15?lento+1:0;if(lento>4&&!J.manual)J.ligero(true);const o=$('#fps');if(o)o.textContent=J.fps+' imágenes por segundo'}}
+let lento=0,prox=0,cuenta=0,ref=0;J.fps=0;J.modo=0;
+function bucle(ms){requestAnimationFrame(bucle);if(J.fuera)return;const f=1000/(J.maxFps||30);if(ms<prox-2)return;prox=Math.max(prox+f,ms-f);paso();cuenta++;if(ms-ref>1000){J.fps=Math.round(cuenta*1000/(ms-ref));cuenta=0;ref=ms;lento=J.fps<[21,12,0][J.modo]?lento+1:0;if(lento>4&&!J.manual){lento=0;J.ligero(J.modo+1)}const o=$('#fps');if(o)o.textContent=J.fps+' imágenes por segundo'}}
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
 // Las respuestas se preparan al usarlas y se sueltan después, para gastar poca memoria
 const BID=new Set([...BANCO.map(b=>b.id),...Object.values(VISITAS).flat(2).map(l=>l.id).filter(k=>k[1]==='_')]),sueltas=[];
@@ -1422,7 +1423,7 @@ J.empieza=async()=>{ctx=new AudioContext();await ctx.resume();bus=ctx.createGain
   const m=ctx.createBufferSource(),g=ctx.createGain();m.buffer=buf.musica;m.loop=true;g.gain.value=.5;m.connect(g);g.connect(ctx.destination);m.start();J.musica=g;
   arranca({total:1e9,env:[0],rondas:[{tipo:'espera',t0:0,v0:1e12,v1:1e12,t1:0}]});rondas=[];
   // fondo aparte: los rayos giran por CSS y no se redibujan en cada imagen
-  $('#rayos').innerHTML=RAYOS;$('#suelo').innerHTML=PLATO(0).replace(/^.*?(?=<rect x="-200" y="1130")/s,'');
+  $('#rayos').innerHTML=RAYOS;$('#suelo').innerHTML=(MOVIL?PLATO(0,1):PLATO(0)).replace(/^.*?(?=<rect x="-\d+" y="1130")/s,'');
   $('#stage').style.background='#12a5f4';J.listo=true;requestAnimationFrame(bucle);
   // vídeo mudo en bucle: ayuda a que el iPhone no apague la pantalla (el bloqueo oficial pide https). Aun así, Bloqueo automático en Nunca.
   if(MOVIL){const v=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.setAttribute('playsinline','');v.src='data:video/mp4;base64,'+VIDEO;v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01';document.body.append(v);v.play().catch(()=>{});
@@ -1432,7 +1433,7 @@ J.empieza=async()=>{ctx=new AudioContext();await ctx.resume();bus=ctx.createGain
     document.addEventListener('visibilitychange',()=>{if(document.hidden)return;luz();sigue();escucha();setTimeout(mira,700)})}};
 // En la web, las voces nuevas van en ficheros aparte y se bajan de fondo: el juego arranca con las que lleva dentro
 J.paquetes=0;const baja=async()=>{for(const f of window.PAQUETES||[])for(let i=0;i<6;i++)try{const r=await fetch(f);if(!r.ok)throw 0;Object.assign(AUDIO,await r.json());J.paquetes++;break}catch{await new Promise(x=>setTimeout(x,3000*2**i))}};baja();
-const RAYOS=[...Array(14)].map((_,i)=>{const a=i/14*Math.PI*2,b=a+Math.PI/14,p=x=>`${Math.cos(x)*1500} ${Math.sin(x)*1500}`;return `<path d="M0 0 L${p(a)} L${p(b)}z" fill="#49c4ff"/>`}).join('');
+const RAYOS=[...Array(14)].map((_,i)=>{const a=i/14*Math.PI*2,b=a+Math.PI/14,p=x=>`${Math.cos(x)*2600} ${Math.sin(x)*2600}`;return `<path d="M0 0 L${p(a)} L${p(b)}z" fill="#49c4ff"/>`}).join('');
 
 /* ---- chat real ---- */
 const di=(t,ok)=>{for(const q of ['#estado','#westado']){const e=$(q);if(e){e.textContent=t;e.className=ok?'ok':''}}};if(SOLA)addEventListener('DOMContentLoaded',()=>{$('#web').hidden=false;$('#tapa').style.display='none'});
@@ -1476,18 +1477,22 @@ addEventListener('DOMContentLoaded',()=>{const env=()=>{const e=$('#ex');if(!e.v
   document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const u=$('#us').value||'yo';if(J.fuera)alMovil({tipo:'regalo',user:u,monedas:vale(b.dataset.r),nombre:MENU.find(r=>r[0]===b.dataset.r)[2],veces:1});else if(J.listo)J.regalo(u,b.dataset.r)});
   $('#auto').onchange=e=>{clearInterval(auto);if(e.target.checked)auto=setInterval(()=>{if(J.listo&&cola.length<4)entra(pick(NO),ejemplo())},J.fuera?9000:3500)};
   $('#mus').onchange=e=>{if(J.musica)J.musica.gain.value=e.target.checked?.5:0;if(J.fuera)ajuste()};
-  J.ligero=x=>{$('#lig').checked=x;J.maxFps=x?15:30;$('#rayos').style.animation=x?'none':'';mide()}; // la mitad de imágenes, fondo quieto y dibujo más pequeño
-  $('#lig').onchange=e=>{J.manual=true;J.ligero(e.target.checked)};
+  // 0 normal; 1 ligero: la mitad de imágenes, fondo quieto y dibujo más pequeño; 2 mínimo: además 10 por segundo y los rótulos se repasan cada 0,3 s
+  J.ligero=x=>{J.modo=+x;$('#lig').value=J.modo;J.maxFps=[30,15,10][J.modo];window.HUD_CADA=J.modo===2?.3:0;$('#rayos').style.animation=J.modo?'none':'';mide()};
+  $('#lig').onchange=e=>{J.manual=true;J.ligero(e.target.value);try{localStorage.ligero=J.modo}catch{}};
   try{J.leer=localStorage.leer||J.leer}catch{}$('#leer').value=J.leer;$('#leer').onchange=e=>{J.leer=e.target.value;try{localStorage.leer=J.leer}catch{}if(J.fuera)ajuste()};
   const pon=()=>{const v=J.voces(),s=$('#voz'),antes=s.value;s.innerHTML='';s.add(new Option('Voz incluida (no necesita internet)',''));v.forEach(x=>s.add(new Option('Edge: '+x.name.replace(/Microsoft |Online |\(Natural\) - /g,''),x.name)));s.value=[...s.options].some(o=>o.value===antes)?antes:''};
   $('#voz').onchange=e=>{J.voz=J.voces().find(v=>v.name===e.target.value)||null;J.pruebaVoz()};pon();if(syn)syn.onvoiceschanged=pon;
   $('#pvoz').onclick=()=>J.pruebaVoz();$('#otro').onclick=()=>{$('#ex').value=ejemplo();$('#us').value=pick(NO)};
   $('#con').onclick=()=>J.conecta($('#tt').value);
   addEventListener('keydown',e=>{if(e.key==='F2'){document.body.classList.toggle('solo');mide()}});
-  const mide=()=>{const h=MOVIL?Math.min((innerHeight-$('#seg').offsetHeight)/1920,innerWidth/1080):Math.min(innerHeight,$('#lig').checked?800:9999)/1920;$('#stage').style.transform=`scale(${h})`;$('#marco').style.width=1080*h+'px';$('#marco').style.height=1920*h+'px'};addEventListener('resize',mide);
+  const mide=()=>{const an=MOVIL&&innerWidth/innerHeight>.62;document.body.classList.toggle('ancho',an);
+    // Tableta: TikTok recorta los lados al enseñar una pantalla ancha en un móvil alto. El juego se queda en la franja central que sí se ve (9:20)
+    const h=MOVIL?Math.min((innerHeight-$('#seg').offsetHeight)/1920,(an&&J.formato!=='grande'?innerHeight*.45:innerWidth)/1080):Math.min(innerHeight,[9999,800,800][J.modo])/1920;$('#stage').style.transform=`scale(${h})`;$('#marco').style.width=1080*h+'px';$('#marco').style.height=1920*h+'px'};addEventListener('resize',mide);
   if(MOVIL)document.body.classList.add('solo','movil');
   if(SOLA){const lee=k=>{try{return localStorage[k]||''}catch{return ''}},pon=(k,v)=>{try{localStorage[k]=v}catch{}};
     $('#wu').value=lee('usuario')||'militaradas';$('#wk').value=lee('clave');$('#wl').value=J.leer;
+    J.formato=lee('formato')||'movil';$('#wf').value=J.formato;$('#wfl').hidden=$('#wf').hidden=Math.min(screen.width,screen.height)<700;$('#wf').onchange=e=>{J.formato=e.target.value;pon('formato',J.formato);mide()};mide();
     const cierra=()=>{$('#web').hidden=true},vale=()=>{pon('usuario',$('#wu').value);pon('clave',$('#wk').value);J.leer=$('#wl').value;pon('leer',J.leer)};
     const arranca1=async b=>{if(J.listo)return true;const s=window.speechSynthesis;if(s){const x=new SpeechSynthesisUtterance(' ');x.volume=0;s.speak(x)}const t=b.textContent;b.textContent='Cargando…';try{await J.empieza();return true}catch(e){di('No ha arrancado: '+e.message);return false}finally{b.textContent=t}};
     $('#wdir').onclick=async e=>{vale();if(!$('#wk').value.trim())return di('Falta la clave de Euler Stream.');if(await arranca1(e.target)){J.prueba=false;clearInterval(auto);J.cambia($('#wu').value,$('#wk').value);cierra()}};
@@ -1497,7 +1502,8 @@ addEventListener('DOMContentLoaded',()=>{const env=()=>{const e=$('#ex');if(!e.v
   $('#mov').onclick=async()=>{const c=$('#movcaja');if(J.fuera){J.fuera=false;ctx?.resume();c.hidden=true;$('#mov').textContent='Jugar en el móvil';return}
     let d;try{d=await(await fetch('/movil',{method:'POST'})).json()}catch{d={error:'El programa no responde.'}}c.hidden=false;if(d.error){$('#movest').textContent=d.error;$('#qr').innerHTML='';return}
     J.fuera=true;ctx?.suspend();$('#mov').textContent='Volver a jugar aquí';$('#qr').innerHTML=d.qr;$('#movdir').textContent=[d.url,...d.otras].join('  o  ');$('#movest').textContent='Esperando al móvil…';c.scrollIntoView({block:'nearest'})};
-  J.ligero(!MOVIL&&((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4))});
+  let guardado=null;try{guardado=localStorage.ligero}catch{}
+  if(!MOVIL&&/^[012]$/.test(guardado||'')){J.manual=true;J.ligero(guardado)}else J.ligero(!MOVIL&&((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4))});
 /* aviso de regalo sobre la escena */
 const _a=window.arranca;window.arranca=d=>{_a(d);const r0=window.render,c=document.createElementNS('http://www.w3.org/2000/svg','svg');c.setAttribute('viewBox','0 0 1080 1920');c.style.cssText='position:absolute;inset:0';$('#stage').appendChild(c);let vac=true;
   window.render=t=>{r0(t);const q=av?t-av.a:9;if(q<2.2){vac=false;c.innerHTML=`<g transform="translate(540 1640) scale(${pop(q,.01,.3)})"><rect x="-430" y="-56" width="860" height="112" rx="30" fill="#e0267a" stroke="#1e1c18" stroke-width="6"/>${ICONO(av.k,-365,2,.95)}${TX(30,-8,30,'@'+av.u.replace(/[<&]/g,''),{})}${TX(30,36,38,av.t,{fill:'#ffe27a'})}</g>`}else if(!vac){vac=true;c.innerHTML=''}}};
