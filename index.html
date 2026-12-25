@@ -46,11 +46,12 @@ label{font:600 15px system-ui;display:flex;gap:9px;align-items:center}#aviso{col
 <h2>Probar sin directo</h2>
 <label for="us">Nombre</label><input type="text" id="us" value="adam" maxlength="18"><label for="ex">Excusa</label><input type="text" id="ex" maxlength="70" placeholder="Mi madre no me deja…" autocomplete="off">
 <div class="dos"><button id="env" style="flex:1">Enviar</button><button id="otro">Dame un ejemplo</button></div><p id="aviso" role="status"></p><div class="g"><button data-r="cola">Rosa: se cuela</button><button data-r="castigo">Corazón: castigo</button><button data-r="chaki">Guantes: chaki</button><button data-r="calamar">Perfume: calamar</button><button data-r="coronel">Rosquilla: coronel</button><button data-r="dino">Gorra: cabo dino</button><button data-r="chusquero">Bigote: se libra</button><button data-r="fiesta">Pistola: fiesta</button></div>
-<label for="leer">Mensajes que se leen en voz alta</label><select id="leer" style="flex:none"><option value="todos">Los de todos</option><option value="regalos">Solo los de quien manda regalo</option><option value="nadie">Ninguno</option></select><div class="dos"><select id="voz" aria-label="Voz que lee los mensajes"></select><button id="pvoz">Probar voz</button></div><p id="vozestado" role="status"></p><label><input type="checkbox" id="auto"> Que juegue gente inventada</label><label><input type="checkbox" id="mus" checked> Tambor de fondo</label><label for="lig">Si va a tirones</label><select id="lig" style="flex:none"><option value="0">Normal</option><option value="1">Ligero</option><option value="2">Mínimo (para usarlo con LIVE Studio)</option></select>
+<label for="leer">Mensajes que se leen en voz alta</label><select id="leer" style="flex:none"><option value="todos">Los de todos</option><option value="regalos">Solo los de quien manda regalo</option><option value="nadie">Ninguno</option></select><div class="dos"><select id="voz" aria-label="Voz que lee los mensajes"></select><button id="pvoz">Probar voz</button></div><p id="vozestado" role="status"></p><label><input type="checkbox" id="auto"> Que juegue gente inventada (solo para probar, no en directo)</label><label><input type="checkbox" id="ejs"> En directo: si nadie escribe, juegan los personajes</label><label><input type="checkbox" id="mus" checked> Tambor de fondo</label><label for="lig">Si va a tirones</label><select id="lig" style="flex:none"><option value="0">Normal</option><option value="1">Ligero</option><option value="2">Mínimo (para usarlo con LIVE Studio)</option></select>
 <p id="fps"></p><p>F2 esconde y enseña este panel. F11 pone el juego a pantalla completa.</p></div>
 <div id="seg"></div><div id="web" hidden><h1>¿Te libras de la mili?</h1><label for="wu">Tu usuario de TikTok</label><input type="text" id="wu" autocapitalize="off" autocorrect="off" spellcheck="false">
 <label for="wk">Clave de Euler Stream</label><input type="password" id="wk" autocomplete="off"><p>Se guarda solo en este móvil.</p>
 <label for="wl">Mensajes que se leen en voz alta</label><select id="wl"><option value="todos">Los de todos</option><option value="regalos">Solo los de quien manda regalo</option><option value="nadie">Ninguno</option></select>
+<label for="we">Si nadie escribe en el directo</label><select id="we"><option value="si">Juegan los personajes</option><option value="no">Nada, solo el sargento</option></select>
 <label for="wf" id="wfl" hidden>Tamaño en el iPad</label><select id="wf" hidden><option value="movil">Formato móvil (quien lo ve en el móvil lo ve entero)</option><option value="grande">Grande (llena el iPad)</option></select>
 <button id="wpru">Probar sin directo</button><button id="wdir">Conectar con mi directo</button><p id="westado" role="status"></p><p>Tres toques seguidos en el juego vuelven a este menú.</p></div>
 <div id="sigue" hidden>Toca para seguir</div><div id="tapa"><button id="ir">Empezar</button></div>
@@ -1229,14 +1230,15 @@ function escena(lt,T){
     if(q>.1&&r.libre){o.mood='smug';o.glasses='tac';o.arms={l:[150,168],r:[150,168]};o.bob=-60*Math.abs(Math.sin(q*7));if(q>1.7){const k=P(q,1.7,2.4);x=lerp(790,1300,k*k);o.legs=w.legs;o.bob=0}}
     if(q>.45&&!r.libre)o.hat='casco_big';
     if(q>1.52&&!r.libre){const k=q-1.52;x=790+k*700;y=1480-900*k+520*k*k;rot=k*620}
-    const fig=soldier(0,0,1.18,civil(r,{...o,noShadow:rot>0}));
+    const fig=soldier(0,0,1.18,r.ej?window[PJ[r.ej].f]({...o,noShadow:rot>0}):civil(r,{...o,noShadow:rot>0}));
     s+=rot?`<g transform="translate(${x} ${y-300}) rotate(${rot}) translate(0 300)">${fig}</g>`:`<g transform="translate(${x} ${y})">${fig}</g>`;
     if(!r.libre&&q>.1&&q<=.45)s+=`<g transform="translate(790 ${lerp(760,1480,P(q,.1,.45))}) scale(1.18)">${hat({hat:'casco_big'})}</g>`;
     if(!r.libre&&q>.45&&q<1.3)s+=bang(610,960,'¡CLONC!',q,.45,{size:50});
     if(q>1.3&&q<1.95&&!r.libre){const k=Math.sin(P(q,1.3,1.95)*Math.PI);s+=`<g transform="translate(${470+k*200} 1420) rotate(${-12*k})"><path d="M-460 -60 L10 -60" stroke="#2c2f1c" stroke-width="86" stroke-linecap="round"/><path d="M-460 -60 L10 -60" stroke="url(#cam)" stroke-width="76" stroke-linecap="round"/><path d="M0 -112 h70 v-70 q46 -8 50 34 v140 h-120z" fill="#1a1a1a" ${LN}/></g>`;if(k>.6)s+=bang(800,1300,'¡PUM!',q,1.5,{size:64})}
     if(r.libre)s+=confeti(q-.05);
-    if(T>r.m0-.1&&T<r.sello&&inn>.6)s+=`<g transform="translate(790 795)"><rect x="-150" y="-34" width="300" height="60" rx="30" fill="#14161c" opacity=".88"/>${TX(0,9,Math.min(32,420/(r.user.length+1)),'@'+r.user,{fill:'#fff'})}</g>`;
+    if(T>r.m0-.1&&T<r.sello&&inn>.6)s+=`<g transform="translate(790 795)"><rect x="-150" y="-34" width="300" height="60" rx="30" fill="#14161c" opacity=".88"/>${TX(0,9,Math.min(32,420/(r.user.length+1)),(r.ej?'':'@')+r.user,{fill:'#fff'})}</g>`;
     if(q>.6&&!r.libre)s+=`<g transform="translate(540 1545) scale(${pop(q,.6,.3)})"><rect x="-400" y="-52" width="800" height="104" rx="20" fill="${GOLD}" ${LN}/>${TX(0,18,48,'CASTIGO: '+r.dest,{fill:'#111'})}</g>`;
+    if(r.ej&&T<r.sello){const c=PJ[r.ej];s+=ficha(540,1550,c.nombre,c.rasgo,T-r.t0,.9,c.color,-2)}
     s+=sello(540,720,r,T);
   }
   if(vi&&!fie){const c=PJ[vi.pj],q=T-vi.t0,g=T-vi.golpe,cae=g>0,k=eio(P(q,.25,1.35)),sal=cae?0:P(T,vi.fin-.8,vi.fin),w=andar(T,.8),anda=k<.98||sal>0;
@@ -1263,7 +1265,7 @@ function hud(T){const i=ronda(T),r=L[i];
   s+=TX(540,1895,22,J()?J().pie:'DEMO · CHAT Y REGALOS SIMULADOS · EL SARGENTO ES UN PERSONAJE CON IA',{stroke:'#14161c',sw:7});
   // bocadillo: primero el comentario, luego lo que dice el sargento por trozos
   let txt='',col='#fff',tc='#14100c',nom='';
-  if(r.tipo==='chat'&&T>=r.m0-.1&&T<r.v0){txt=r.msg;nom='@'+r.user+' ESCRIBE';col='#e8f1ff'}
+  if(r.tipo==='chat'&&T>=r.m0-.1&&T<r.v0){txt=r.msg;nom=r.ej?r.user:'@'+r.user+' ESCRIBE';col='#e8f1ff'}
   else if(T>=r.v0-.05&&T<r.v1+.15){const tr=r.txt.split(/(?<=[.!?])\s+/).flatMap(f=>f.length>60?partir(f,50):[f]),tot=tr.reduce((a,b)=>a+largo(b)+4,0);let q=(T-r.v0)/(r.v1-r.v0)*tot,k=0;while(k<tr.length-1&&q>largo(tr[k])+4){q-=largo(tr[k])+4;k++}
     txt=tr[k];nom=typeof PJ!=='undefined'&&PJ[r.voz]?PJ[r.voz].nombre:r.voz==='coronel'?'EL CORONEL':'SARGENTO MOSTACHO';col=r.voz==='sargento'||!r.voz?'#ffd400':'#fff'}
   if(txt){const ls=partir(txt,26),h=ls.length*62+44;s+=`<g transform="translate(540 492)"><rect x="-480" y="0" width="960" height="${h}" rx="30" fill="${col}" ${LN}/><rect x="-440" y="-24" width="${nom.length*19+50}" height="46" rx="12" fill="#14161c"/>${TX(-416,9,28,nom,{a:'start'})}${ls.map((l,j)=>TX(0,78+j*62,54,esc(l),{fill:tc})).join('')}</g>`}
@@ -1294,7 +1296,7 @@ const K=new URLSearchParams(location.search).get('k')||'',SOLA=!!window.WEB,MOVI
 const plano=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const COL=['#ff4d6d','#8a4dff','#00a88f','#ff8a00','#2b6df6','#e0409a','#5aa02c'],PEL=['#3a2418','#7a3a1a','#1b1712','#a8642e','#d9a441','#8a2f1f'];
 let ctx,bus,an,buf={},datos=new Uint8Array(512),nivel=0,rondas=[],cola=[],usados=[],ultimos={},colados={},visitas=[],indulto={},finT=0,extra=0,gracias=0,desdeVisita=0,turnoChat=false;
-const J=window.JUEGO={cola,libran:0,mili:0,chat:[],pie:'EL SARGENTO ES UN PERSONAJE CON IA',nivel:()=>nivel,bloqueados:0};
+const J=window.JUEGO={cola,libran:0,mili:0,chat:[],pie:'EL SARGENTO Y LOS SOLDADOS SON PERSONAJES CON IA',nivel:()=>nivel,bloqueados:0};
 const T=()=>ctx?ctx.currentTime:0;
 
 /* ---- filtro: nada de datos personales, enlaces, insultos ni temas que no son para un concurso ---- */
@@ -1366,20 +1368,25 @@ const visita=(v,t)=>{const es=(v.pj==='fiesta'?FIESTA:VISITAS[v.pj]).map((e,i)=>
     if(fi){[0,2.4,4.8].forEach(k=>suena('fanfarria',a+k,.6));if(J.musica.gain.value)J.musica.gain.setValueAtTime(.9,t),J.musica.gain.setValueAtTime(.5,a+7);a+=6}
     vi.fin=a+.7;R.at(-1).t1=vi.fin;rondas=R;EN_VIVO(rondas)}).catch(()=>{rondas=[]});return true};
 J.visita=pj=>visitas.push({pj});
+// Si nadie escribe, la excusa la pone un personaje de los vídeos, con su dibujo, nombre y cartel: nunca parece un espectador, no sale en el chat y no suma en el marcador
+const DICEN={liendre:'El cabo primero Liendre',pelagra:'El pelagra',empanao:'El empanao',desidia:'El desidia',calamar:'El calamar',chaki:'El chaki'};let mPJ=[];
+const ponePersonaje=()=>{if(!mPJ.length)mPJ=Object.keys(DICEN).sort(()=>Math.random()-.5);const pj=mPJ.pop();cola.push({tipo:'chat',ej:pj,user:PJ[pj].nombre,msg:ejemplo(),n:0})};
 function meter(t){ // encadena la siguiente ronda
   const paga=visitas.length&&!(turnoChat&&cola.length),gratis=!visitas.length&&desdeVisita>=7;
   if((paga||gratis)&&visita(paga?visitas.shift():{pj:pick(GRATIS)},t)){turnoChat=true;desdeVisita=0}
   else if(gracias){gracias=0;frase('regalo',t)}
-  else if(cola.length){turnoChat=false;desdeVisita++;const q=cola.shift(),b=J.respuesta(q.msg,q.indulto);ultimos[q.user]=t;let dest=b.dest;if(extra&&!b.libre){dest=pick(EXTRA);extra--}
+  else if(cola.length){turnoChat=false;desdeVisita++;const q=cola.shift(),b=J.respuesta(q.msg,q.indulto);ultimos[q.user]=t;let dest=b.dest;if(extra&&!b.libre&&!q.ej){dest=pick(EXTRA);extra--}
     const m0=t+(q.regalo?2:.75),r={...q,txt:b.txt,libre:b.libre,dest,t0:t,m0,m1:1e12,v0:1e12,v1:1e12,sello:1e12,t1:1e12};
     if(q.regalo)suena('ding',t+.1,.6);suena('pop',m0,.6);rondas=[r];J.ult={cat:b.cat,id:b.id,txt:b.txt};
-    if(J.seLee(q.user)){if(!J.voz){pide(J.texto(q.user,q.msg)).catch(()=>{});if(cola[0]&&J.seLee(cola[0].user))pide(J.texto(cola[0].user,cola[0].msg)).catch(()=>{})}setTimeout(()=>lee(J.texto(q.user,q.msg),()=>carga(b.id).then(()=>veredicto(r,b,Math.max(T()+.05,m0+.8)))),(m0-t)*1000+150)}
+    if(J.seLee(q.user)){if(!J.voz){pide(dice(q)).catch(()=>{});if(cola[0]&&J.seLee(cola[0].user))pide(J.texto(cola[0].user,cola[0].msg)).catch(()=>{})}setTimeout(()=>lee(dice(q),()=>carga(b.id).then(()=>veredicto(r,b,Math.max(T()+.05,m0+.8)))),(m0-t)*1000+150)}
     else{const v=m0+.9+q.msg.length*.035;buf[b.id]?veredicto(r,b,v):carga(b.id).then(()=>veredicto(r,b,Math.max(T()+.05,v)))}}
-  else if(t>finT){if(Math.random()<.45&&visita({pj:pick(GRATIS)},t))finT=t+45;else{frase('solo',t);finT=rondas[0].t1+28}}
+  else if(t>finT&&J.ejemplos&&Math.random()<.7){ponePersonaje();meter(t)}
+  else if(t>finT){if(Math.random()<.45&&visita({pj:pick(GRATIS)},t))finT=t+(J.ejemplos?20:45);else{frase('solo',t);finT=rondas[0].t1+(J.ejemplos?6:28)}}
   else rondas=[{tipo:'espera',t0:t,v0:1e12,v1:1e12,t1:t+.25}];
   EN_VIVO(rondas)}
 /* ---- voz que lee los mensajes: la del navegador (en Edge, las «Natural» en español son gratis) ---- */
 const syn=window.speechSynthesis;J.leer='todos'; // 'todos' | 'regalos' (quien haya mandado alguno en este directo) | 'nadie'
+const dice=q=>q.ej?`${DICEN[q.ej]} dice: ${q.msg}`:J.texto(q.user,q.msg);
 const donan=new Set();J.seLee=u=>J.leer==='todos'||(J.leer==='regalos'&&donan.has(u));J.voz=null;
 const puntos=v=>(/^es[-_]ES/i.test(v.lang)?100:/^es/i.test(v.lang)?40:-999)+(/natural/i.test(v.name)?50:0)+(/elvira|ximena|abril|estrella|irene|laia|lia|triana|vera|helena|laura/i.test(v.name)?20:0);
 J.voces=()=>syn?syn.getVoices().filter(v=>puntos(v)>0).sort((a,b)=>puntos(b)-puntos(a)):[];
@@ -1408,7 +1415,7 @@ const veredicto=(r,b,m1)=>{r.m1=m1;r.v0=m1+.22;r.v1=r.v0+buf[b.id].duration;r.se
   if(b.libre)suena('ding',r.sello+.15,.6);else{suena('golpe',r.sello+.45,.5);suena('fuera',r.sello+1.52,.6)}};
 let contado=null;
 function paso(){const t=T(),r=rondas[rondas.length-1];
-  const s=rondas[0];if(s&&s.sello&&t>s.sello&&contado!==s){contado=s;s.libre?J.libran++:J.mili++;finT=t+14}
+  const s=rondas[0];if(s&&s.sello&&t>s.sello&&contado!==s){contado=s;if(!s.ej)s.libre?J.libran++:J.mili++;finT=t+(J.ejemplos?6:14)}
   if(!r||t>=r.t1)meter(t);
   an.getByteTimeDomainData(datos);let e=0;for(const v of datos)e+=(v-128)*(v-128);e=Math.min(1,Math.sqrt(e/datos.length)/26);nivel=nivel*.45+e*.55;
   render(t)}
@@ -1476,6 +1483,7 @@ addEventListener('DOMContentLoaded',()=>{const env=()=>{const e=$('#ex');if(!e.v
   $('#env').onclick=env;$('#ex').onkeydown=e=>{if(e.key==='Enter')env()};
   document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const u=$('#us').value||'yo';if(J.fuera)alMovil({tipo:'regalo',user:u,monedas:vale(b.dataset.r),nombre:MENU.find(r=>r[0]===b.dataset.r)[2],veces:1});else if(J.listo)J.regalo(u,b.dataset.r)});
   $('#auto').onchange=e=>{clearInterval(auto);if(e.target.checked)auto=setInterval(()=>{if(J.listo&&cola.length<4)entra(pick(NO),ejemplo())},J.fuera?9000:3500)};
+  $('#ejs').onchange=e=>{J.ejemplos=e.target.checked};
   $('#mus').onchange=e=>{if(J.musica)J.musica.gain.value=e.target.checked?.5:0;if(J.fuera)ajuste()};
   // 0 normal; 1 ligero: la mitad de imágenes, fondo quieto y dibujo más pequeño; 2 mínimo: además 10 por segundo y los rótulos se repasan cada 0,3 s
   J.ligero=x=>{J.modo=+x;$('#lig').value=J.modo;J.maxFps=[30,15,10][J.modo];window.HUD_CADA=J.modo===2?.3:0;$('#rayos').style.animation=J.modo?'none':'';mide()};
@@ -1491,11 +1499,11 @@ addEventListener('DOMContentLoaded',()=>{const env=()=>{const e=$('#ex');if(!e.v
     const h=MOVIL?Math.min((innerHeight-$('#seg').offsetHeight)/1920,(an&&J.formato!=='grande'?innerHeight*.45:innerWidth)/1080):Math.min(innerHeight,[9999,800,800][J.modo])/1920;$('#stage').style.transform=`scale(${h})`;$('#marco').style.width=1080*h+'px';$('#marco').style.height=1920*h+'px'};addEventListener('resize',mide);
   if(MOVIL)document.body.classList.add('solo','movil');
   if(SOLA){const lee=k=>{try{return localStorage[k]||''}catch{return ''}},pon=(k,v)=>{try{localStorage[k]=v}catch{}};
-    $('#wu').value=lee('usuario')||'militaradas';$('#wk').value=lee('clave');$('#wl').value=J.leer;
+    $('#wu').value=lee('usuario')||'militaradas';$('#wk').value=lee('clave');$('#wl').value=J.leer;$('#we').value=lee('ejemplos')||'si';
     J.formato=lee('formato')||'movil';$('#wf').value=J.formato;$('#wfl').hidden=$('#wf').hidden=Math.min(screen.width,screen.height)<700;$('#wf').onchange=e=>{J.formato=e.target.value;pon('formato',J.formato);mide()};mide();
-    const cierra=()=>{$('#web').hidden=true},vale=()=>{pon('usuario',$('#wu').value);pon('clave',$('#wk').value);J.leer=$('#wl').value;pon('leer',J.leer)};
+    const cierra=()=>{$('#web').hidden=true},vale=()=>{pon('usuario',$('#wu').value);pon('clave',$('#wk').value);J.leer=$('#wl').value;pon('leer',J.leer);pon('ejemplos',$('#we').value)};
     const arranca1=async b=>{if(J.listo)return true;const s=window.speechSynthesis;if(s){const x=new SpeechSynthesisUtterance(' ');x.volume=0;s.speak(x)}const t=b.textContent;b.textContent='Cargando…';try{await J.empieza();return true}catch(e){di('No ha arrancado: '+e.message);return false}finally{b.textContent=t}};
-    $('#wdir').onclick=async e=>{vale();if(!$('#wk').value.trim())return di('Falta la clave de Euler Stream.');if(await arranca1(e.target)){J.prueba=false;clearInterval(auto);J.cambia($('#wu').value,$('#wk').value);cierra()}};
+    $('#wdir').onclick=async e=>{vale();if(!$('#wk').value.trim())return di('Falta la clave de Euler Stream.');if(await arranca1(e.target)){J.prueba=false;clearInterval(auto);J.ejemplos=$('#we').value==='si';J.cambia($('#wu').value,$('#wk').value);cierra()}};
     $('#wpru').onclick=async e=>{vale();if(await arranca1(e.target)){clearInterval(auto);let n=0;const mz=['chaki','calamar','chusquero','coronel','dino','castigo','fiesta'];const una=()=>{if(cola.length<3)J.comentario(pick(NO),ejemplo());if(++n%3===0)J.regalo(pick(NO),mz[(n/3-1)%mz.length])};una();auto=setInterval(una,9000);cierra()}};
     // tres toques seguidos abren el menú; en directo, mejor no: la clave sale tapada pero se vería el menú
     let to=[];$('#marco').addEventListener('pointerup',()=>{const n=Date.now();to=[...to.filter(x=>n-x<900),n];if(to.length>=3){to=[];$('#web').hidden=false}})}
